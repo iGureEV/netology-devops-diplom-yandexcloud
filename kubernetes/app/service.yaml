@@ -5,11 +5,9 @@ metadata:
   namespace: diplom
   labels:
     app.kubernetes.io/name: diplom-app
-  annotations:
-    # Network Load Balancer Yandex Cloud создаётся автоматически
-    yandex.cloud/load-balancer-type: "external"
 spec:
-  type: LoadBalancer
+  # Доступ снаружи — через Ingress (Traefik в k3s) на порту 80
+  type: ClusterIP
   selector:
     app.kubernetes.io/name: diplom-app
   ports:

@@ -1,0 +1,14 @@
+#cloud-config
+write_files:
+  - path: /opt/install-k3s-server.sh
+    permissions: '0755'
+    content: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+      curl -sfL https://get.k3s.io | \
+        INSTALL_K3S_CHANNEL="${k3s_channel}" \
+        K3S_TOKEN="${k3s_token}" \
+        INSTALL_K3S_EXEC="server --write-kubeconfig-mode 644 --node-taint node-role.kubernetes.io/control-plane:NoSchedule" \
+        sh -
+runcmd:
+  - [ bash, /opt/install-k3s-server.sh ]

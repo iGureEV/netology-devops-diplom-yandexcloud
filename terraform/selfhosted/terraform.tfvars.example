@@ -1,0 +1,22 @@
+# Скопируйте в terraform.tfvars при необходимости переопределить значения.
+
+cloud_id  = "b1gjeh14m9a3tn3hl393"
+folder_id = "b1g7q2a6j9is3l14uqbo"
+
+cluster_name = "diplom"
+
+# Первая зона — control-plane, остальные — worker-ноды
+zones = ["ru-central1-a", "ru-central1-d", "ru-central1-e"]
+
+# Компактные ноды: квота облака ограничена, минимум диска — 8 ГБ
+cores         = 2
+memory        = 4
+core_fraction = 20
+disk_type     = "network-hdd"
+disk_size     = 8
+
+ssh_user            = "ubuntu"
+ssh_public_key_file = "~/.ssh/id_rsa.pub"
+
+k3s_channel   = "stable"
+registry_name = "diplom-registry"

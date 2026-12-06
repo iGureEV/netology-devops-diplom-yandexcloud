@@ -10,6 +10,7 @@
 |---|---|
 | [`terraform/bootstrap`](terraform/bootstrap) | S3-бакет для terraform state, сервисные аккаунты и роли (локальный state) |
 | [`terraform/infra`](terraform/infra) | VPC с тремя подсетями, managed Kubernetes, worker-ноды, Container Registry (state в S3) |
+| [`terraform/selfhosted`](terraform/selfhosted) | Self-hosted вариант: 3 компактные ВМ (8 ГБ диск) + k3s через cloud-init + registry |
 | [`app`](app) | Тестовое приложение: nginx + статическая страница, `Dockerfile` |
 | [`kubernetes/app`](kubernetes/app) | Deployment и Service (LoadBalancer) приложения |
 | [`kubernetes/monitoring`](kubernetes/monitoring) | Helm values kube-prometheus-stack (Prometheus, Grafana, Alertmanager) |

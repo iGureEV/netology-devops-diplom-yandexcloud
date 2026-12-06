@@ -1,8 +1,10 @@
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
 
-TF_BOOTSTRAP := terraform/bootstrap
-TF_INFRA     := terraform/infra
+TF_BOOTSTRAP  := terraform/bootstrap
+TF_INFRA      := terraform/infra
+TF_SELFHOSTED := terraform/selfhosted
+SSH_USER      ?= ubuntu
 
 CLUSTER_NAME ?= diplom
 REGISTRY     ?= cr.yandex/crpmbpt8e4i39p84htmp
@@ -107,3 +109,25 @@ urls:
 destroy:
 	cd $(TF_INFRA) && terraform destroy -auto-approve
 	cd $(TF_BOOTSTRAP) && terraform destroy -auto-approve
+
+# --- Self-hosted вариант (k3s на трёх компактных ВМ, без managed-кластера) ---
+
+sh-init:
+	cd $(TF_SELFHOSTED) && terraform init -input=false
+
+sh-plan:
+	cd $(TF_SELFHOSTED) && terraform plan -out=shplan
+
+sh-apply:
+	cd $(TF_SELFHOSTED) && terraform apply -auto-approve shplan
+
+# Забирает kubeconfig с control-plane и подменяет адрес API на публичный IP
+sh-kubeconfig:
+	@IP=$$(cd $(TF_SELFHOSTED) && terraform output -raw server_public_ip) && \
+	ssh -o StrictHostKeyChecking=no $(SSH_USER)@$$IP 'sudo cat /etc/rancher/k3s/k3s.yaml' > $(HOME)/.kube/diplom-k3s.yaml && \
+	sed -i "s#https://127.0.0.1:6443#https://$$IP:6443#" $(HOME)/.kube/diplom-k3s.yaml && \
+	chmod 600 $(HOME)/.kube/diplom-k3s.yaml && \
+	echo "kubeconfig: export KUBECONFIG=$$HOME/.kube/diplom-k3s.yaml"
+
+sh-destroy:
+	cd $(TF_SELFHOSTED) && terraform destroy -auto-approve

@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: cr.yandex/crpmbpt8e4i39p84htmp/diplom-app:v1
+          image: cr.cloud.yandex.net/crpi5iploi65b511md2h/diplom-web:v1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

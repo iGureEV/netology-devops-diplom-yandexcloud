@@ -171,3 +171,50 @@ make urls
 3. **Квоты не видны сервисному аккаунту.** У `terraform-sa` нет роли `quota-manager.viewer` — значения квот смотреть в консоли. При необходимости выдать роль командой `yc resource-manager cloud add-access-binding`.
 4. **Минимальный размер диска узла** — 30 ГБ (ограничение Managed Kubernetes), учитывайте при выборе типа и квоты.
 5. **Секреты.** `terraform/infra/backend.hcl`, `*.tfvars`, ключи и `image.env` не должны попадать в git.
+
+## 8. Self-hosted вариант (проверен на практике)
+
+Из-за исчерпанной квоты на диски managed-кластер не удалось укомплектовать нодами, поэтому собран и **проверен** альтернативный вариант — self-hosted Kubernetes на трёх компактных ВМ ([`terraform/selfhosted`](../terraform/selfhosted)).
+
+### Что замерено по квоте
+| Проверка | Результат |
+|---|---|
+| Минимальный размер диска (валидация облака) | **8 ГБ** |
+| Свободный пул дисков | ~30 ГБ суммарно (HDD/SSD делят пул) |
+| vCPU/RAM | 3 ВМ × 2 vCPU / 4 ГБ создаются без ошибок |
+| Managed K8s master | занимал почти весь пул — ноды не помещались |
+
+### Состав
+- 3 ВМ `standard-v3`, 2 vCPU (20%), 4 ГБ RAM, диск **8 ГБ HDD**, преемптивные, публичный IP, зоны a/d/e;
+- VPC `diplom-k3s-net`, 3 подсети `10.30.0.0/24`, `10.30.2.0/24`, `10.30.3.0/24`, security group (22, 6443, 80/443, 30300, внутренний трафик);
+- Container Registry `diplom-registry` + сервисный аккаунт нод с ролью `container-registry.images.puller`;
+- установка **k3s** (stable) через cloud-init: server на первой ноде, agents — на двух остальных (токен генерируется Terraform).
+
+### Проверенный результат
+```
+NAME                   STATUS   ROLES           VERSION
+fhmfm5jb9lbjnpueff88   Ready    control-plane   v1.37.3+k3s1
+fv41anejhbsb8js4ik1b   Ready    <none>          v1.37.3+k3s1
+bg0ton4jbbdpl4h6qq2a   Ready    <none>          v1.37.3+k3s1
+
+$ curl http://<server-ip>/
+Версия приложения: v1        # HTTP 200 через Ingress (Traefik), 2 реплики
+```
+
+### Особенности, выявленные в этой среде
+- `docker push` на `cr.yandex` отклонялся с `Registry <старый-id> not found`; **рабочий эндпоинт — `cr.cloud.yandex.net/<registry-id>/<image>`** (образ `diplom-web:v1` успешно загружен).
+- Для pull приватных образов на нодах настроен `/etc/rancher/k3s/registries.yaml` с `username: iam` и текущим IAM-токеном (живёт 12 часов — обновлять `systemctl restart k3s`/`k3s-agent` после продления).
+- Мониторинг ставится `helm upgrade --install monitoring prometheus-community/kube-prometheus-stack -n monitoring -f kubernetes/monitoring/values-k3s.yaml --set grafana.adminPassword=...`; Grafana — NodePort **30300**, приложение — Ingress на 80 порту (Traefik занимает 80/443).
+
+### Команды
+```bash
+make sh-init
+make sh-plan
+make sh-apply
+make sh-kubeconfig      # забрать kubeconfig с control-plane
+export KUBECONFIG=$HOME/.kube/diplom-k3s.yaml
+kubectl get nodes
+make sh-destroy         # освободить ресурсы
+```
+
+> Инфраструктура self-hosted варианта также **удалена** после проверки — в облаке не осталось платных ресурсов.
