@@ -1,0 +1,44 @@
+# Helm values для Atlantis (terraform-пайплайн по pull request).
+# Установка:
+#   helm repo add runatlantis https://runatlantis.github.io/helm-charts
+#   helm upgrade --install atlantis runatlantis/atlantis -n atlantis --create-namespace \
+#     -f kubernetes/atlantis/values.yaml \
+#     --set github.token="$GITHUB_TOKEN" \
+#     --set github.secret="$ATLANTIS_WEBHOOK_SECRET" \
+#     --set env.AWS_ACCESS_KEY_ID="$TF_STATE_ACCESS_KEY" \
+#     --set env.AWS_SECRET_ACCESS_KEY="$TF_STATE_SECRET_KEY"
+
+service:
+  type: LoadBalancer
+  port: 80
+  targetPort: 4141
+
+orgAllowlist: github.com/iGureEV/*
+
+github:
+  user: iGureEV
+  token: ""
+  secret: ""
+
+environment:
+  ATLANTIS_REPO_ALLOWLIST: "github.com/iGureEV/*"
+  ATLANTIS_TERRAFORM_VERSION: "1.9.8"
+  # S3 backend Yandex Object Storage
+  AWS_REGION: "ru-central1"
+  AWS_ENDPOINT_URL: "https://storage.yandexcloud.net"
+  AWS_S3_FORCE_PATH_STYLE: "true"
+
+# Для демонстрации достаточно emptyDir; для постоянного хранения — PVC
+dataStorage: "5Gi"
+dataStorageClassName: ""
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# Автоплан и автоприменение при мерже PR (как в классическом Atlantis)
+defaultTFVersion: "1.9.8"

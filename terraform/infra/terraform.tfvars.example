@@ -1,0 +1,24 @@
+# Скопируйте в terraform.tfvars и подставьте значения из `terraform output`
+# конфигурации ../bootstrap.
+
+k8s_node_sa_id    = "ajeXXXXXXXXXXXXXXX"
+k8s_cluster_sa_id = "ajeXXXXXXXXXXXXXXX"
+ci_sa_id          = "ajeXXXXXXXXXXXXXXX"
+
+cluster_name = "diplom"
+k8s_version  = "1.32"
+
+# ru-central1-b закрыта для новых ресурсов, поэтому используем a/d/e
+zones = ["ru-central1-a", "ru-central1-d", "ru-central1-e"]
+
+# по одной ноде в каждой зоне
+node_count = 1
+
+# Минимальный размер диска узла Managed Kubernetes — 30 ГБ
+node_disk_type = "network-ssd"
+node_disk_size = 30
+
+# При необходимости переопределите CIDR-ы
+# vpc_cidr     = "10.20.0.0/16"
+# cluster_cidr = "10.112.0.0/16"
+# service_cidr = "10.96.0.0/16"

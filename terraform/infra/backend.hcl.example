@@ -1,0 +1,20 @@
+# Параметры S3 backend для terraform/infra.
+# Файл создаётся автоматически целью `make backend` из outputs bootstrap-конфигурации.
+# Если создаёте вручную — скопируйте в backend.hcl и подставьте значения
+# `terraform output` из terraform/bootstrap (access/secret — sensitive).
+
+bucket = "netology-diplom-tfstate-XXXXXXXX"
+key    = "infra/terraform.tfstate"
+region = "ru-central1"
+
+endpoints = {
+  s3 = "https://storage.yandexcloud.net"
+}
+
+access_key = "<state_access_key>"
+secret_key = "<state_secret_key>"
+
+skip_region_validation      = true
+skip_credentials_validation = true
+skip_requesting_account_id  = true
+skip_s3_checksum            = true

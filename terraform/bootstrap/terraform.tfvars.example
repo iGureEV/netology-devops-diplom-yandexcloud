@@ -1,0 +1,15 @@
+# Скопируйте в terraform.tfvars при необходимости переопределить значения.
+
+cloud_id  = "b1gXXXXXXXXXXXXXXX"
+folder_id = "b1gXXXXXXXXXXXXXXX"
+zone      = "ru-central1-a"
+
+# Путь к JSON-ключу сервисного аккаунта, от имени которого работает Terraform
+sa_key_file = "~/.ssh/key.json"
+
+state_bucket_prefix = "netology-diplom-tfstate"
+
+tfstate_sa_name    = "diplom-tfstate-sa"
+k8s_node_sa_name   = "diplom-k8s-nodes-sa"
+k8s_cluster_sa_name = "diplom-k8s-cluster-sa"
+ci_sa_name         = "diplom-ci-sa"

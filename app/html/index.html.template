@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Дипломный практикум — Yandex Cloud</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 0%, #1b2a4a 0%, #0b1120 55%, #060a13 100%);
+      color: #e6edf7;
+    }
+    .card {
+      width: min(720px, 92vw);
+      padding: 40px;
+      border-radius: 20px;
+      background: rgba(18, 27, 45, 0.75);
+      border: 1px solid rgba(120, 160, 255, 0.18);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; }
+    p.sub { margin: 0 0 28px; color: #9fb3d1; }
+    ul { margin: 0; padding-left: 20px; line-height: 1.9; color: #c8d6ea; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 28px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    footer { margin-top: 24px; font-size: 13px; color: #7f92ad; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #a5b4fc; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Дипломный практикум в Yandex Cloud</h1>
+    <p class="sub">Тестовое приложение для проверки CI/CD и мониторинга</p>
+    <ul>
+      <li>Инфраструктура: Terraform + S3 backend</li>
+      <li>Кластер: Yandex Managed Service for Kubernetes</li>
+      <li>Мониторинг: kube-prometheus (Prometheus, Grafana, Alertmanager)</li>
+      <li>Сборка и деплой: TeamCity</li>
+    </ul>
+    <div class="badge"><span class="dot"></span> Версия приложения: <code>${APP_VERSION}</code></div>
+    <footer>Образ собирается автоматически при коммите и деплоится при создании тега.</footer>
+  </main>
+</body>
+</html>
